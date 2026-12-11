@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhasabah.id MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE everyday: calm companion app for students, plus a sober teacher desk
+   IDEA a daily mutaba'ah booklet turned into a phone app; teacher side is a class register
+   PICTURE the working app itself: today's checklist with the next-prayer card on top
+   COLOUR cream ground, night-blue ink, teal-green leading, warm gold accent (brand)
+   TYPE Poppins for headings and numbers, Nunito for text
+   LAYOUT one phone-width column for students; full-width register for the teacher */
+:root{color-scheme:light dark;--bg:light-dark(#F6F1E3,#111a2b);--card:light-dark(#FFFCF4,#1a2540);--ink:light-dark(#1E2A44,#EEE7D6);--soft:light-dark(#5A6478,#AEB8CB);--line:light-dark(#E2D9C2,#2C3A5A);--green:light-dark(#1F6F5C,#5DB59B);--greenbg:light-dark(#E3EEE9,#183a35);--gold:light-dark(#9A7420,#D9B45E);--goldbg:light-dark(#F3E6C4,#3a3120);--on:light-dark(#F6F1E3,#0f1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.15;margin:0;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,4vw);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Poppins;font-weight:700;font-size:19px;margin-right:auto}
+.logo{width:36px;height:36px;border-radius:10px;background:#1F6F5C;display:grid;place-items:center}
+.role{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.role button{border:0;background:none;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;color:var(--soft)}
+.role button[aria-pressed=true]{background:var(--green);color:var(--on)}
+.wrap{max-width:540px;margin:0 auto;padding:18px 16px 110px}
+.wrap.wide{max-width:1180px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs a{flex:1;max-width:170px;text-align:center;text-decoration:none;color:var(--soft);font-weight:700;font-size:14px;padding:8px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+.tabs a[aria-current=page]{color:var(--green);background:var(--greenbg)}
+.tabs svg{width:22px;height:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h3{font-size:18px;margin-bottom:10px}
+.muted{color:var(--soft)}.small{font-size:13.5px}
+.sample{font-size:13px;color:var(--soft);margin:4px 0 12px}
+.hero{background:#1F6F5C;color:#F6F1E3;border:0;position:relative;overflow:hidden}
+.hero .muted{color:#CFE3DC}
+.hero .big{font-family:Poppins;font-weight:700;font-size:clamp(34px,9vw,44px);line-height:1}
+.hero svg.moon{position:absolute;right:-10px;top:-6px;width:130px;opacity:.9}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;min-height:48px;text-align:left;font-weight:700;width:100%}
+.chip .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.chip[aria-pressed=true]{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+.chip[aria-pressed=true] .box{background:var(--green);border-color:var(--green)}
+.chip .t{margin-left:auto;font-weight:600;font-size:13px;color:var(--soft)}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+textarea{width:100%;min-height:72px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+.btn{border:0;background:var(--green);color:var(--on);font-weight:800;border-radius:14px;padding:12px 18px;min-height:48px}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn.gold{background:#C9A24B;color:#1E2A44}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 8px 24px rgb(0 0 0/.2);max-width:min(92vw,460px);display:none;gap:10px;align-items:center}
+.toast.show{display:flex;animation:drop .35s ease-out}
+@keyframes drop{from{opacity:0;transform:translate(-50%,14px)}}
+.rem{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rem:first-of-type{border-top:0}
+.rem input[type=time]{border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 8px;font-size:16px;margin-left:auto}
+.sw{width:50px;height:30px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:var(--green)}.sw[aria-checked=true]::after{left:24px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--goldbg);color:var(--gold)}
+.badge.g{background:var(--greenbg);color:var(--green)}
+.lesson{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.lesson .ic{width:56px;height:56px;border-radius:14px;background:var(--greenbg);display:grid;place-items:center;flex:none;font-family:Poppins;font-weight:700;color:var(--green);font-size:20px}
+.dalil{border-left:4px solid #C9A24B;background:var(--goldbg);border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;margin:8px 0;font-weight:700;min-height:48px}
+.opt.ok{border-color:var(--green);background:var(--greenbg);color:var(--green)}
+.opt.no{border-color:#B4462F;color:#B4462F}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:Poppins;font-size:clamp(24px,6vw,30px);line-height:1.1;color:var(--green)}
+.heat{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:6px}
+.heat span{aspect-ratio:1;border-radius:6px;background:var(--line)}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:140px;margin-top:10px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px;color:var(--soft)}
+.bars i{display:block;width:100%;border-radius:8px 8px 0 0;background:var(--green)}
+.medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.medal{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--bg)}
+.medal.off{opacity:.55}
+.medal strong{display:block;font-family:Poppins}
+</style>
+<header class="top">
+  <div class="brand"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="11" rx="7" ry="8.5" fill="none" stroke="#C9A24B" stroke-width="2"/><path d="M13.5 7.2a4 4 0 1 0 0 7.6 3.3 3.3 0 1 1 0-7.6z" fill="#F6F1E3"/><path d="M5 21h14" stroke="#C9A24B" stroke-width="2" stroke-linecap="round"/></svg></span>Muhasabah.id</div>
+  <div class="role" role="group" aria-label="Pilih peran">
+    <button id="roleS" type="button" aria-pressed="true">Siswa</button>
+    <button id="roleG" type="button" aria-pressed="false">Guru PAI</button>
+  </div>
+</header>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<main class="wrap" id="main"></main>
+<nav class="tabs" id="tabs" aria-label="Menu siswa">
+  <a href="#hari-ini" data-v="hari-ini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Hari ini</a>
+  <a href="#belajar" data-v="belajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>Belajar</a>
+  <a href="#progres" data-v="progres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Progres</a>
+</nav>
+<script>
+{
+const KEY='muhasabah-mvp-v1';
+const SALAT=[['subuh','Subuh','04:15'],['dzuhur','Dzuhur','11:45'],['ashar','Ashar','15:10'],['maghrib','Maghrib','18:00'],['isya','Isya','19:15']];
+const AMAL=[['tilawah','Tilawah'],['zikir','Zikir pagi/petang'],['sunnah','Salat sunnah'],['sedekah','Sedekah']];
+const AKHLAK=[['ortu','Membantu orang tua'],['jujur','Berkata jujur'],['lisan','Menjaga lisan']];
+const LESSONS=[
+ {id:'wudhu',tag:'Fikih',title:'Fardu wudhu dalam 2 menit',min:2,
+  body:['Wudhu adalah syarat sah salat. Perintahnya ada dalam Al-Qur’an: membasuh muka, membasuh tangan sampai siku, mengusap kepala, dan membasuh kaki sampai mata kaki.','Dalam mazhab Syafi’i, fardu wudhu ada enam: niat, membasuh muka, membasuh kedua tangan sampai siku, mengusap sebagian kepala, membasuh kedua kaki sampai mata kaki, dan tertib (berurutan).'],
+  dalil:'QS. Al-Ma’idah [5]: 6',
+  quiz:[{q:'Sampai mana batas membasuh tangan saat wudhu?',o:['Pergelangan tangan','Sampai siku','Sampai bahu'],a:1},{q:'Fardu wudhu yang berarti “berurutan” disebut…',o:['Tertib','Niat','Muwalah'],a:0}]},
+ {id:'ortu',tag:'Akhlak',title:'Birrul walidain: berbakti kepada orang tua',min:2,
+  body:['Allah memerintahkan berbuat baik kepada ibu-bapak, bahkan melarang mengucapkan kata “ah” kepada keduanya.','Praktik hari ini: bicara dengan lembut, bantu satu pekerjaan rumah tanpa diminta, dan doakan keduanya setelah salat.'],
+  dalil:'QS. Al-Isra’ [17]: 23',
+  quiz:[{q:'Kata apa yang dilarang diucapkan kepada orang tua dalam QS. Al-Isra’: 23?',o:['“Tidak”','“Ah”','“Nanti”'],a:1}]},
+ {id:'muhasabah',tag:'Akhlak',title:'Muhasabah: bercermin setiap hari',min:2,
+  body:['Setiap diri diperintahkan memperhatikan apa yang telah diperbuatnya untuk hari esok. Itulah inti muhasabah: menilai diri dengan jujur, bukan untuk dipamerkan.','Cara sederhana: tulis satu kebaikan hari ini, satu hal yang ingin diperbaiki, dan satu niat untuk besok.'],
+  dalil:'QS. Al-Hasyr [59]: 18',
+  quiz:[{q:'Surah mana yang memerintahkan memperhatikan apa yang telah diperbuat untuk hari esok?',o:['Al-Hasyr: 18','Al-Ikhlas: 1','Al-Asr: 2'],a:0}]}
+];
+const NAMES=['Ahmad Fauzi','Nur Aini','Rizky Pratama','Siti Rahma','Dimas Saputra','Putri Ayu','Fajar Hidayat','Laila Sari','Bagas Wijaya','Zahra Amelia','Rafi Maulana'];
+const SAMPLE_REF=[['Membantu ibu menyiapkan makan malam','Lebih sabar saat adik ribut'],['Menemani teman yang sedang sedih','Tidak menunda salat Ashar'],['Jujur saat ditanya guru soal PR','Bangun Subuh lebih awal']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const TODAY=()=>keyOf(new Date());
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const blankDay=()=>({salat:{},amal:{},akhlak:{},ref:{baik:'',perbaiki:''},saved:false});
+function makeState(){
+  seed=7;const days={};
+  for(let i=13;i>=1;i--){const d=blankDay();
+    SALAT.forEach(([k])=>d.salat[k]=rnd()<(k==='subuh'?.62:.9));
+    AMAL.forEach(([k])=>d.amal[k]=rnd()<.55);AKHLAK.forEach(([k])=>d.akhlak[k]=rnd()<.7);
+    d.saved=rnd()<.8;if(d.saved){const r=SAMPLE_REF[i%3];d.ref={baik:r[0],perbaiki:r[1]}}
+    days[keyOf(dayAgo(i))]=d}
+  const t=blankDay();t.salat.subuh=true;days[TODAY()]=t;
+  return {days,lessons:{wudhu:{done:true,score:2}},rem:SALAT.map(([k,n,t])=>({k,n,t,on:k!=='isya'})).concat([{k:'refleksi',n:'Isi refleksi malam',t:'20:30',on:true}]),fired:{},over:{}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.days)S=makeState();
+if(!S.days[TODAY()])S.days[TODAY()]=blankDay();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const main=document.getElementById('main'),tabs=document.getElementById('tabs'),toastEl=document.getElementById('toast');
+let tt;function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),3800)}
+const fmtDate=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const salatCount=d=>SALAT.filter(([k])=>d&&d.salat[k]).length;
+function streak(){let n=0;for(let i=0;i<60;i++){const d=S.days[keyOf(dayAgo(i))];if(d&&d.saved)n++;else if(i===0)continue;else break}return n}
+function nextPrayer(){const now=new Date(),m=now.getHours()*60+now.getMinutes();
+  for(const [k,n,t] of SALAT){const r=S.rem.find(x=>x.k===k)||{t};const [h,mm]=r.t.split(':').map(Number);if(h*60+mm>m)return {n,t:r.t,left:h*60+mm-m}}
+  const r=S.rem[0];return {n:'Subuh',t:r.t,left:null}}
+const check='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F6F1E3" stroke-width="3.5"><path d="m5 12 5 5 9-10"/></svg>';
+const chip=(grp,k,label,on,extra='')=>`<button type="button" class="chip" data-g="${grp}" data-k="${k}" aria-pressed="${!!on}"><span class="box">${on?check:''}</span>${label}${extra}</button>`;
+
+function vToday(){const d=S.days[TODAY()],np=nextPrayer();
+  const left=np.left==null?'besok pagi':(np.left>=60?Math.floor(np.left/60)+' jam '+(np.left%60)+' menit lagi':np.left+' menit lagi');
+  return `<p class="muted" style="margin:0 0 2px">${esc(fmtDate(new Date()))}</p>
+  <h1 style="font-size:clamp(26px,7vw,32px);margin-bottom:4px">Assalamu’alaikum, Aisyah</h1>
+  <p class="sample">Akun contoh: Aisyah, kelas XI IPA 2 · data 13 hari terakhir adalah contoh.</p>
+  <section class="card hero"><svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><circle cx="70" cy="44" r="34" fill="#C9A24B"/><circle cx="84" cy="34" r="30" fill="#1F6F5C"/><circle cx="34" cy="20" r="3" fill="#F6F1E3"/><circle cx="104" cy="88" r="2.5" fill="#F6F1E3"/></svg>
+   <p class="muted" style="margin:0">Salat berikutnya</p><p class="big" style="margin:4px 0">${np.n} ${np.t}</p><p class="muted" style="margin:0">${left} · <span id="streakTxt">${streak()} hari beruntun mengisi jurnal</span></p></section>
+  <section class="card"><h3>Salat wajib</h3><div class="grid2">${SALAT.map(([k,n,t])=>chip('salat',k,n,d.salat[k],`<span class="t">${(S.rem.find(x=>x.k===k)||{t}).t}</span>`)).join('')}</div></section>
+  <section class="card"><h3>Amalan dan akhlak</h3><div class="grid2">${AMAL.map(([k,n])=>chip('amal',k,n,d.amal[k])).join('')}${AKHLAK.map(([k,n])=>chip('akhlak',k,n,d.akhlak[k])).join('')}</div></section>
+  <section class="card"><h3>Refleksi malam</h3><p class="muted small" style="margin:0">Hanya kamu yang bisa membaca refleksi ini. Guru melihat ringkasan, bukan isinya.</p>
+   <label class="f" for="refBaik">Hari ini aku sudah berbuat baik kepada siapa?</label><textarea id="refBaik" placeholder="Contoh: membantu ibu menyiapkan makan malam">${esc(d.ref.baik)}</textarea>
+   <label class="f" for="refPerbaiki">Satu hal yang ingin kuperbaiki besok</label><textarea id="refPerbaiki" placeholder="Contoh: tidak menunda salat Ashar">${esc(d.ref.perbaiki)}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn" id="saveDay" type="button">${d.saved?'Perbarui jurnal hari ini':'Simpan jurnal hari ini'}</button>${d.saved?'<span class="badge g">Tersimpan</span>':''}</div></section>
+  <section class="card"><h3>Pengingat</h3>${S.rem.map((r,i)=>`<div class="rem"><button type="button" class="sw" role="switch" aria-checked="${r.on}" aria-label="Pengingat ${esc(r.n)}" data-ri="${i}"></button><span style="font-weight:700">${esc(r.n)}</span><input type="time" id="rt${i}" value="${esc(r.t)}" data-rt="${i}" aria-label="Jam ${esc(r.n)}"></div>`).join('')}
+   <p class="muted small">Jam salat di atas perkiraan untuk Bangka Belitung; sesuaikan dengan jadwal di daerahmu.</p>
+   <button class="btn ghost" id="testRem" type="button">Coba pengingat Subuh</button></section>`}
+
+function vLearn(open){
+  if(open){const L=LESSONS.find(x=>x.id===open);if(L){const st=S.lessons[L.id]||{};
+    return `<button class="btn ghost" data-back type="button">← Semua materi</button>
+    <article class="card" style="margin-top:14px"><div class="row"><span class="badge g">${L.tag}</span><span class="badge">Berdalil · ${esc(L.dalil)}</span></div>
+    <h2 style="font-size:24px;margin:12px 0 8px">${L.title}</h2>${L.body.map(p=>`<p>${p}</p>`).join('')}
+    <div class="dalil"><strong>Rujukan:</strong> ${esc(L.dalil)}, Al-Qur’an dan Terjemahannya, Kementerian Agama RI.</div></article>
+    <section class="card"><h3>Kuis singkat</h3>${L.quiz.map((q,qi)=>`<div data-q="${qi}"><p style="font-weight:800;margin:6px 0 0">${qi+1}. ${q.q}</p>${q.o.map((o,oi)=>`<button type="button" class="opt" data-l="${L.id}" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('')}</div>`).join('')}
+    <p id="qres" class="muted">${st.done?'Sudah selesai · skor '+st.score+'/'+L.quiz.length:'Jawab semua soal untuk menyelesaikan materi.'}</p></section>`}}
+  const done=LESSONS.filter(l=>S.lessons[l.id]&&S.lessons[l.id].done).length;
+  return `<h1 style="font-size:clamp(26px,7vw,32px)">Belajar 2 menit</h1><p class="muted" style="margin:4px 0 2px">${done} dari ${LESSONS.length} materi selesai minggu ini.</p>
+  <p class="sample">Konten contoh untuk prototipe; pada pilot setiap materi ditinjau guru atau dosen PAI.</p>
+  ${LESSONS.map(l=>{const st=S.lessons[l.id];return `<button type="button" class="lesson" data-open="${l.id}"><span class="ic">${l.tag==='Fikih'?'F':'A'}</span><span style="flex:1"><strong style="font-family:Poppins;display:block">${l.title}</strong><span class="muted small">${l.tag} · ${l.min} menit · ${esc(l.dalil)}</span></span>${st&&st.done?'<span class="badge g">Selesai</span>':'<span class="badge">Mulai</span>'}</button>`}).join('')}`}
+
+function vProgress(){
+  const last14=[...Array(14)].map((_,i)=>S.days[keyOf(dayAgo(13-i))]);
+  const last7=last14.slice(7);const avg=(last7.reduce((a,d)=>a+salatCount(d),0)/7).toFixed(1).replace('.',',');
+  const jurnal=last7.filter(d=>d&&d.saved).length;const subuh=last14.filter(d=>d&&d.salat.subuh).length;
+  const refs=Object.values(S.days).filter(d=>d.saved).length;const done=LESSONS.filter(l=>S.lessons[l.id]&&S.lessons[l.id].done).length;
+  const st=streak();
+  const medals=[['Istikamah 7 hari','Isi jurnal 7 hari beruntun',st>=7,st+'/7'],['Subuh tangguh','Salat Subuh 10 kali dalam 2 minggu',subuh>=10,subuh+'/10'],['Pembelajar','Selesaikan 3 materi',done>=3,done+'/3'],['Reflektif','Tulis 10 refleksi',refs>=10,Math.min(refs,10)+'/10']];
+  const dn=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  return `<h1 style="font-size:clamp(26px,7vw,32px)">Progres pribadi</h1><p class="muted" style="margin:4px 0 14px">Hanya untuk dirimu. Tidak ada peringkat antarsiswa.</p>
+  <div class="stat"><div><b>${st}</b><span class="small muted">hari beruntun</span></div><div><b>${avg}</b><span class="small muted">salat wajib/hari</span></div><div><b>${jurnal}/7</b><span class="small muted">jurnal minggu ini</span></div></div>
+  <section class="card" style="margin-top:14px"><h3>Salat wajib, 7 hari terakhir</h3><div class="bars">${last7.map((d,i)=>{const c=salatCount(d);return `<div><span>${c}</span><i style="height:${Math.max(c,.2)/5*100}%;${i===6?'background:#C9A24B':''}"></i><span>${dn[dayAgo(6-i).getDay()]}</span></div>`}).join('')}</div><p class="muted small" style="margin:8px 0 0">Batang emas adalah hari ini.</p></section>
+  <section class="card"><h3>Jurnal 14 hari</h3><div class="heat">${last14.map((d,i)=>`<span title="${esc(keyOf(dayAgo(13-i)))}" style="background:${d&&d.saved?'var(--green)':d&&salatCount(d)?'color-mix(in srgb,var(--green) 35%,var(--line))':'var(--line)'}"></span>`).join('')}</div><p class="muted small" style="margin:8px 0 0">Hijau tua: jurnal tersimpan · hijau muda: ada ceklis tanpa refleksi.</p></section>
+  <section class="card"><h3>Lencana</h3><div class="medals">${medals.map(([n,t,ok,p])=>`<div class="medal ${ok?'':'off'}"><strong>${ok?'✓ ':''}${n}</strong><span class="small muted">${t}</span><div class="small" style="font-weight:800;color:var(--green)">${ok?'Diraih':p}</div></div>`).join('')}</div></section>
+  <p style="text-align:center"><button class="btn ghost" id="reset" type="button">Kembalikan data contoh</button></p>`}
+
+function studentStats(name,i){
+  if(i<0){const l7=[...Array(7)].map((_,k)=>S.days[keyOf(dayAgo(6-k))]);
+    return {name:'Aisyah (akun demo)',j:l7.filter(d=>d&&d.saved).length,s:+(l7.reduce((a,d)=>a+salatCount(d),0)/7).toFixed(1),m:LESSONS.filter(l=>S.lessons[l.id]&&S.lessons[l.id].done).length,live:true}}
+  seed=101+i*13;rnd();return {name,j:Math.round(2+rnd()*5),s:+(2.6+rnd()*2.4).toFixed(1),m:Math.min(3,1+Math.floor(rnd()*3))}}
+function grade(x){const sc=60*x.s/5+25*x.j/7+15*x.m/3;return sc>=85?'Sangat Baik':sc>=70?'Baik':sc>=55?'Cukup':'Perlu Bimbingan'}
+let rows=[];
+function vTeacher(){
+  rows=[studentStats('',-1)].concat(NAMES.map(studentStats));rows.forEach(r=>{r.auto=grade(r);r.final=S.over[r.name]||r.auto});
+  const n=rows.length,aj=rows.filter(r=>r.j>=4).length,as=(rows.reduce((a,r)=>a+r.s,0)/n).toFixed(1).replace('.',','),need=rows.filter(r=>r.final==='Perlu Bimbingan').length;
+  const g=['Sangat Baik','Baik','Cukup','Perlu Bimbingan'].map(k=>[k,rows.filter(r=>r.final===k).length]);
+  return `<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:6px"><div><p class="muted" style="margin:0">Dashboard guru PAI · minggu ini</p><h1 style="font-size:clamp(26px,5vw,38px)">Kelas XI IPA 2</h1></div>
+  <div class="row"><button class="btn" id="exp" type="button">Ekspor rekap (CSV)</button><button class="btn ghost" id="cpy" type="button">Salin rekap</button></div></div>
+  <p class="sample">Data contoh 12 siswa. Baris Aisyah mengikuti isian di mode Siswa secara langsung.</p>
+  <div class="stat" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div><b>${as}</b><span class="small muted">rata-rata salat wajib per hari</span></div><div><b>${aj}/${n}</b><span class="small muted">siswa mengisi jurnal ≥ 4 hari</span></div><div><b>${need}</b><span class="small muted">siswa perlu bimbingan</span></div></div>
+  <section class="card" style="margin-top:14px"><h3>Sebaran predikat sikap spiritual</h3>${g.map(([k,c])=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:140px;flex:none;font-weight:700">${k}</span><span style="flex:1;height:18px;background:var(--line);border-radius:9px;overflow:hidden"><span style="display:block;height:100%;width:${c/n*100}%;background:${k==='Perlu Bimbingan'?'#C9A24B':'var(--green)'}"></span></span><span style="width:36px;text-align:right;font-weight:800">${c}</span></div>`).join('')}</section>
+  <section class="card"><h3>Rekap per siswa</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:640px">
+  <thead><tr style="text-align:left;border-bottom:2px solid var(--line)"><th style="padding:10px 8px">Nama</th><th style="text-align:right">Jurnal (7 hari)</th><th style="text-align:right">Salat wajib/hari</th><th style="text-align:right">Materi</th><th style="padding-left:16px">Predikat (bisa diubah guru)</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr style="border-bottom:1px solid var(--line);${r.live?'background:var(--greenbg)':''}"><td style="padding:10px 8px;font-weight:700">${esc(r.name)}</td><td style="text-align:right">${r.j}/7</td><td style="text-align:right">${String(r.s).replace('.',',')}</td><td style="text-align:right">${r.m}/3</td><td style="padding:6px 0 6px 16px"><select data-sel="${i}" aria-label="Predikat ${esc(r.name)}" style="border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px;font-size:16px">${['Sangat Baik','Baik','Cukup','Perlu Bimbingan'].map(k=>`<option ${k===r.final?'selected':''}>${k}</option>`).join('')}</select>${r.final!==r.auto?' <span class="small muted">(otomatis: '+r.auto+')</span>':''}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <section class="card"><h3>Rubrik otomatis</h3><p style="margin:0">Skor = 60% konsistensi salat wajib + 25% keteraturan jurnal + 15% materi selesai. ≥ 85 Sangat Baik, ≥ 70 Baik, ≥ 55 Cukup, di bawahnya Perlu Bimbingan. Guru tetap menentukan predikat akhir. Isi refleksi siswa tidak ditampilkan.</p></section>`}
+
+let view='hari-ini',openLesson=null;
+function render(){
+  const g=view==='guru';
+  document.getElementById('roleS').setAttribute('aria-pressed',!g);document.getElementById('roleG').setAttribute('aria-pressed',g);
+  tabs.style.display=g?'none':'flex';main.className='wrap'+(g?' wide':'');
+  tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view?'page':'false'));
+  main.innerHTML=view==='belajar'?vLearn(openLesson):view==='progres'?vProgress():g?vTeacher():vToday();
+}
+function route(){const h=location.hash.slice(1);view=['hari-ini','belajar','progres','guru'].includes(h)?h:'hari-ini';openLesson=null;render();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.getElementById('roleS').onclick=()=>{location.hash='hari-ini'};
+document.getElementById('roleG').onclick=()=>{location.hash='guru'};
+
+main.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');
+  if(c){const d=S.days[TODAY()];d[c.dataset.g][c.dataset.k]=!d[c.dataset.g][c.dataset.k];save();const on=d[c.dataset.g][c.dataset.k];c.setAttribute('aria-pressed',on);c.querySelector('.box').innerHTML=on?check:'';if(on&&c.dataset.k==='subuh')toast('Alhamdulillah, Subuh tercatat.');return}
+  if(e.target.id==='saveDay'){const d=S.days[TODAY()];d.ref={baik:document.getElementById('refBaik').value.trim(),perbaiki:document.getElementById('refPerbaiki').value.trim()};
+    if(!d.ref.baik&&!d.ref.perbaiki&&!salatCount(d)){toast('Isi minimal satu ceklis atau refleksi dulu.');return}
+    d.saved=true;save();render();toast('Jurnal tersimpan. Barakallahu fiik, '+streak()+' hari beruntun!');return}
+  const sw=e.target.closest('.sw');if(sw){const r=S.rem[+sw.dataset.ri];r.on=!r.on;save();sw.setAttribute('aria-checked',r.on);toast(r.on?'Pengingat '+r.n+' aktif pukul '+r.t+'.':'Pengingat '+r.n+' dimatikan.');return}
+  if(e.target.id==='testRem'){const r=S.rem.find(x=>x.k==='subuh');toast('Waktunya salat Subuh ('+r.t+'). Yuk bangun dan ambil wudhu.');return}
+  const op=e.target.closest('[data-open]');if(op){openLesson=op.dataset.open;render();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-back]')){openLesson=null;render();return}
+  const o=e.target.closest('.opt');if(o){const L=LESSONS.find(x=>x.id===o.dataset.l),q=L.quiz[+o.dataset.qi],box=o.parentElement;if(box.dataset.done)return;box.dataset.done='1';
+    const ok=+o.dataset.oi===q.a;o.classList.add(ok?'ok':'no');if(!ok)box.querySelectorAll('.opt')[q.a].classList.add('ok');
+    const all=main.querySelectorAll('[data-q]'),answered=[...all].filter(b=>b.dataset.done);
+    if(answered.length===all.length){const score=Math.max(0,L.quiz.length-main.querySelectorAll('.opt.no').length);
+      S.lessons[L.id]={done:true,score};save();document.getElementById('qres').textContent='Materi selesai · skor '+score+'/'+L.quiz.length+(score===L.quiz.length?' · MasyaAllah, sempurna!':' · coba ulangi besok.');toast('Materi selesai. Progres diperbarui.')}
+    return}
+  if(e.target.id==='reset'){S=makeState();save();render();toast('Data contoh dipulihkan.');return}
+  if(e.target.id==='exp')exportCsv();
+  if(e.target.id==='cpy'){const t=csv().replace(/;/g,'\t');const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?'Rekap tersalin. Tempel di Excel atau Google Sheets.':'Browser menolak menyalin. Gunakan tombol Ekspor.')}catch(e){toast('Browser menolak menyalin. Gunakan tombol Ekspor.')}};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Rekap tersalin. Tempel di Excel atau Google Sheets.'),fb)}
+});
+main.addEventListener('change',e=>{
+  if(e.target.dataset.rt!=null){S.rem[+e.target.dataset.rt].t=e.target.value;save();toast('Jam pengingat diubah ke '+e.target.value+'.')}
+  if(e.target.dataset.sel!=null){const r=rows[+e.target.dataset.sel];if(e.target.value===r.auto)delete S.over[r.name];else S.over[r.name]=e.target.value;save();render();toast('Predikat '+r.name+' disimpan.')}
+});
+function csv(){return ['Nama;Jurnal (7 hari);Salat wajib per hari;Materi selesai;Predikat otomatis;Predikat akhir'].concat(rows.map(r=>[r.name,r.j+'/7',String(r.s).replace('.',','),r.m+'/3',r.auto,r.final].join(';'))).join('\n')}
+async function exportCsv(){
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}
+  if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv'}));a.download='rekap-sikap-XI-IPA-2.csv';document.body.appendChild(a);a.click();a.remove();toast('Rekap diekspor ke folder Unduhan.')}catch(e){toast('Ekspor gagal. Pakai tombol Salin rekap.')}return}
+  try{await dl.save({filename:'rekap-sikap-XI-IPA-2.csv',data:'﻿'+csv()});toast('Rekap diekspor.')}catch(e){toast('Ekspor dibatalkan.')}
+}
+setInterval(()=>{const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),k=TODAY();
+  S.rem.forEach(r=>{const id=k+r.k;if(r.on&&r.t===hm&&!S.fired[id]){S.fired[id]=1;save();toast(r.k==='refleksi'?'Waktunya refleksi malam. Dua menit saja.':'Waktunya salat '+r.n+' ('+r.t+').')}})},20000);
+route();
+}
+</script>
+</body>
+</html>
